@@ -1,0 +1,27 @@
+pkgname=wget
+pkgver=1.25.0
+pkgrel=1
+pkgdesc='Network downloader'
+arch=('x86_64_freebsd')
+url='https://www.gnu.org/software/wget/'
+license=('GPL-3.0-or-later')
+depends=('freebsd-libc' 'openssl')
+source=("https://ftp.task.gda.pl/pub/gnu/wget/wget-${pkgver}.tar.gz")
+sha256sums=('SKIP')
+
+prepare() {
+    cd "$srcdir/wget-$pkgver"
+    "$startdir/patch-source.sh"
+}
+
+build() {
+    source "$startdir/../../_common/tools.sh"
+    cd "$srcdir/wget-$pkgver"
+    configure_native --with-ssl=openssl --with-openssl --disable-pcre2 --disable-iri
+    make
+}
+
+package() {
+    cd "$srcdir/wget-$pkgver"
+    make DESTDIR="$pkgdir" install
+}

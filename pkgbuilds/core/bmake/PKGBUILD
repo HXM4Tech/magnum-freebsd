@@ -1,0 +1,28 @@
+pkgname=bmake
+pkgver=20261212
+pkgrel=1
+pkgdesc='NetBSD make, a portable BSD make implementation'
+arch=('x86_64_freebsd')
+url='https://www.netbsd.org/'
+license=('BSD-2-Clause')
+depends=('freebsd-libc')
+source=("https://ftp.netbsd.org/pub/NetBSD/misc/sjg/bmake-${pkgver}.tar.gz")
+sha256sums=('SKIP')
+_freebsd_target="x86_64-unknown-freebsd$(uname -r | sed 's/-.*//')"
+
+build() {
+    cd "$srcdir/bmake"
+    mkdir -p obj
+    cd obj
+    CC=gcc ../configure --build="$_freebsd_target" --host="$_freebsd_target" \
+        --with-default-sys-path=/usr/share/mk --with-machine=amd64 --with-machine-arch=amd64
+    sh make-bootstrap.sh
+}
+
+package() {
+    cd "$srcdir/bmake/obj"
+    install -Dm755 bmake "$pkgdir/usr/bin/bmake"
+    install -d "$pkgdir/usr/share/mk"
+    cp -a ../mk/. "$pkgdir/usr/share/mk/"
+    rm -f "$pkgdir/usr/share/mk/install-mk"
+}

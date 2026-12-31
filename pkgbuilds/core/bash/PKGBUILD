@@ -1,0 +1,40 @@
+pkgname=bash
+pkgver=5.3
+pkgrel=1
+pkgdesc='GNU Bourne Again shell'
+arch=('x86_64_freebsd')
+url='https://www.gnu.org/software/bash/'
+license=('GPL-3.0-or-later')
+depends=('freebsd-libc' 'readline' 'ncurses')
+optdepends=('bash-completion: programmable command completion for Bash')
+optdepends=('bash-completion: programmable command-line completion for interactive Bash shells')
+backup=('etc/bash.bashrc' 'etc/skel/.bashrc' 'etc/skel/.bash_profile')
+source=(
+    "https://ftp.task.gda.pl/pub/gnu/bash/bash-${pkgver}.tar.gz"
+    'bash.bashrc'
+    'skel.bashrc'
+    'skel.bash_profile'
+)
+sha256sums=('SKIP' 'SKIP' 'SKIP' 'SKIP')
+
+prepare() {
+    cd "$srcdir/bash-$pkgver"
+    "$startdir/patch-source.sh"
+}
+
+build() {
+    source "$startdir/../../_common/tools.sh"
+    cd "$srcdir/bash-$pkgver"
+    configure_native --without-bash-malloc --with-installed-readline
+    make CC_FOR_BUILD='gcc -std=gnu17'
+}
+
+package() {
+    cd "$srcdir/bash-$pkgver"
+    make DESTDIR="$pkgdir" install
+    ln -sf bash "$pkgdir/usr/bin/sh"
+
+    install -Dm644 "$startdir/bash.bashrc" "$pkgdir/etc/bash.bashrc"
+    install -Dm644 "$startdir/skel.bashrc" "$pkgdir/etc/skel/.bashrc"
+    install -Dm644 "$startdir/skel.bash_profile" "$pkgdir/etc/skel/.bash_profile"
+}

@@ -1,0 +1,23 @@
+pkgname=libffi
+pkgver=3.4.5
+pkgrel=1
+pkgdesc='Portable foreign function interface library'
+arch=('x86_64_freebsd')
+url='https://sourceware.org/libffi/'
+license=('MIT')
+depends=('freebsd-libc')
+source=("https://github.com/libffi/libffi/releases/download/v${pkgver}/libffi-${pkgver}.tar.gz")
+sha256sums=('SKIP')
+
+build() {
+    source "$startdir/../../_common/tools.sh"
+    cd "$srcdir/libffi-$pkgver"
+    configure_native --disable-static
+    make
+}
+
+package() {
+    cd "$srcdir/libffi-$pkgver"
+    make DESTDIR="$pkgdir" install
+    rm -f "$pkgdir/usr/lib"/*.la
+}

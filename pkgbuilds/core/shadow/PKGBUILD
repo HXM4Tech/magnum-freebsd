@@ -1,0 +1,50 @@
+pkgname=shadow
+pkgver=4.21.1
+pkgrel=1
+pkgdesc='Account and password management utilities with FreeBSD PAM/NSS support'
+arch=('x86_64_freebsd')
+url='https://github.com/shadow-maint/shadow'
+license=('BSD-3-Clause')
+depends=('pam' 'freebsd-libc')
+backup=('etc/login.defs')
+source=("https://github.com/shadow-maint/shadow/releases/download/${pkgver}/shadow-${pkgver}.tar.xz")
+sha256sums=('SKIP')
+
+prepare() {
+    cd "$srcdir/shadow-$pkgver"
+    "$startdir/pre-configure.sh"
+}
+
+build() {
+    source "$startdir/../../_common/tools.sh"
+    cd "$srcdir/shadow-$pkgver"
+    gcc -O2 -Wall -Wextra -fPIC -c "$startdir/shadow_compat.c" -o "$srcdir/shadow_compat.o"
+    ar rcs "$srcdir/libshadow_compat.a" "$srcdir/shadow_compat.o"
+
+    CC=gcc CONFIG_SITE= CPPFLAGS="-I$startdir" LDFLAGS="-L$srcdir" \
+    ./configure \
+        --build="$_native_triplet" --host="$_native_triplet" \
+        --prefix=/usr --libdir=/usr/lib --sysconfdir=/etc \
+        --with-libpam --without-selinux --without-audit --without-tcb \
+        --without-libcrack --without-nscd --without-btrfs --without-sssd \
+        --without-libbsd --disable-logind --disable-subids --disable-man \
+        --enable-shadowgrp --enable-utmpx \
+        LIBS="-lshadow_compat -lcrypt -lpam"
+
+    "$startdir/post-configure.sh"
+    make CC=gcc
+}
+
+package() {
+    cd "$srcdir/shadow-$pkgver"
+    make CC=gcc DESTDIR="$pkgdir" install
+    install -Dm644 "$startdir/login.defs" "$pkgdir/etc/login.defs"
+    install -Dm644 "$startdir/shadow.h" "$pkgdir/usr/include/shadow.h"
+
+    install -d "$pkgdir/usr/lib"
+    gcc -O2 -Wall -Wextra -fPIC -shared \
+        -Wl,-soname,nss_shadow.so.1 \
+        -o "$pkgdir/usr/lib/nss_shadow.so.1" "$startdir/nss_shadow.c"
+    chmod 0644 "$pkgdir/usr/lib/nss_shadow.so.1"
+
+}

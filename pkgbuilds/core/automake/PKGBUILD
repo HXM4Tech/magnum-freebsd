@@ -1,0 +1,23 @@
+pkgname=automake
+pkgver=1.19
+pkgrel=1
+pkgdesc='GNU tool for generating portable Makefiles'
+arch=('any')
+url='https://www.gnu.org/software/automake/'
+license=('GPL-2.0-or-later')
+depends=('autoconf' 'perl')
+makedepends=('autoconf' 'perl')
+source=("https://ftp.task.gda.pl/pub/gnu/automake/automake-${pkgver}.tar.xz")
+sha256sums=('SKIP')
+
+build() {
+    source "$startdir/../../_common/tools.sh"
+    cd "$srcdir/automake-$pkgver"
+    configure_native
+    make
+}
+
+package() {
+    cd "$srcdir/automake-$pkgver"
+    make DESTDIR="$pkgdir" install
+}

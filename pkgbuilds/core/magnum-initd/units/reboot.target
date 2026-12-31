@@ -1,0 +1,9 @@
+[Unit]
+Description=System Reboot
+DefaultDependencies=no
+Requires=magnum-reboot.service
+After=magnum-reboot.service
+AllowIsolate=yes
+
+[Install]
+Alias=ctrl-alt-del.target

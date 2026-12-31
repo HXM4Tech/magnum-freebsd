@@ -1,0 +1,10 @@
+[Unit]
+Description=Remote File Systems
+DefaultDependencies=no
+Wants=remote-fs-pre.target magnum-remote-fs.service
+After=remote-fs-pre.target network.target magnum-remote-fs.service
+Conflicts=shutdown.target
+Before=shutdown.target
+
+[Install]
+WantedBy=multi-user.target

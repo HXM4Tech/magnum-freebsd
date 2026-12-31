@@ -1,0 +1,6 @@
+[Unit]
+Description=System Power Off
+DefaultDependencies=no
+Requires=magnum-poweroff.service
+After=magnum-poweroff.service
+AllowIsolate=yes

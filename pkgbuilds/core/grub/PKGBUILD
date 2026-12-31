@@ -1,0 +1,34 @@
+pkgname=grub
+pkgver=2.14
+pkgrel=1
+pkgdesc='GNU GRUB bootloader and configuration utilities'
+arch=('x86_64_freebsd')
+url='https://www.gnu.org/software/grub/'
+license=('GPL-3.0-or-later')
+depends=('freebsd-libc' 'gettext' 'ncurses')
+makedepends=('bison' 'flex' 'gettext' 'pkgconf')
+source=("https://ftp.gnu.org/gnu/grub/grub-${pkgver}.tar.xz"
+        'grub.default')
+sha256sums=('SKIP' 'SKIP')
+
+build() {
+    cd "$srcdir/grub-$pkgver"
+    ./configure \
+        --prefix=/usr \
+        --sbindir=/usr/bin \
+        --libdir=/usr/lib \
+        --with-platform=pc \
+        --target=i386 \
+        --disable-werror \
+        --disable-grub-emu \
+        --disable-grub-mkfont \
+        --disable-efiemu \
+        --disable-device-mapper
+    make
+}
+
+package() {
+    cd "$srcdir/grub-$pkgver"
+    make DESTDIR="$pkgdir" install
+    install -Dm644 "$startdir/grub.default" "$pkgdir/etc/default/grub"
+}

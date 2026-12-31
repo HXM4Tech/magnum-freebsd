@@ -1,0 +1,5 @@
+[Unit]
+Description=System Halt
+DefaultDependencies=no
+Requires=shutdown.target umount.target final.target
+After=shutdown.target umount.target final.target

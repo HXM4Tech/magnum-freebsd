@@ -1,0 +1,22 @@
+pkgname=gmp
+pkgver=6.3.0
+pkgrel=1
+pkgdesc='GNU multiple precision arithmetic library'
+arch=('x86_64_freebsd')
+url='https://gmplib.org/'
+license=('LGPL-3.0-or-later' 'GPL-2.0-or-later')
+depends=('freebsd-libc')
+source=("https://ftp.task.gda.pl/pub/gnu/gmp/gmp-${pkgver}.tar.xz")
+sha256sums=('SKIP')
+
+build() {
+    source "$startdir/../../_common/tools.sh"
+    cd "$srcdir/gmp-$pkgver"
+    configure_native --enable-cxx --disable-static
+    make
+}
+
+package() {
+    cd "$srcdir/gmp-$pkgver"
+    make DESTDIR="$pkgdir" install
+}

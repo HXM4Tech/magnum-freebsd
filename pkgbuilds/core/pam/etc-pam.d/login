@@ -1,0 +1,5 @@
+auth      include     system-auth
+account   required    /usr/lib/pam_nologin.so
+account   include     system-auth
+password  include     system-auth
+session   include     system-auth

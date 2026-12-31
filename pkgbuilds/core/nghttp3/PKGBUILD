@@ -1,0 +1,28 @@
+pkgname=nghttp3
+pkgver=1.18.0
+pkgrel=1
+pkgdesc='HTTP/3 framing and QPACK library'
+arch=('x86_64_freebsd')
+url='https://github.com/ngtcp2/nghttp3'
+license=('MIT')
+depends=('freebsd-libc')
+makedepends=('autoconf' 'automake' 'libtool')
+source=("https://github.com/ngtcp2/nghttp3/releases/download/v${pkgver}/nghttp3-${pkgver}.tar.gz")
+sha256sums=('SKIP')
+
+prepare() {
+    cd "$srcdir/nghttp3-$pkgver"
+    autoreconf -fi
+}
+
+build() {
+    source "$startdir/../../_common/tools.sh"
+    cd "$srcdir/nghttp3-$pkgver"
+    configure_native --enable-lib-only
+    make
+}
+
+package() {
+    cd "$srcdir/nghttp3-$pkgver"
+    make DESTDIR="$pkgdir" install
+}

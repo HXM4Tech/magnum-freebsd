@@ -1,0 +1,31 @@
+pkgname=git
+pkgver=2.56.1
+pkgrel=1
+pkgdesc='Distributed version control system'
+arch=('x86_64_freebsd')
+url='https://git-scm.com/'
+license=('GPL-2.0-only')
+depends=('freebsd-libc' 'curl' 'expat' 'openssl' 'zlib' 'bash')
+makedepends=('perl')
+source=("https://www.kernel.org/pub/software/scm/git/git-${pkgver}.tar.xz")
+sha256sums=('SKIP')
+
+build() {
+    source "$startdir/../../_common/tools.sh"
+    cd "$srcdir/git-$pkgver"
+    configure_native --with-openssl --with-curl --with-expat --with-zlib \
+        --without-tcltk \
+        ac_cv_fread_reads_directories=no \
+        ac_cv_snprintf_returns_bogus=no \
+        ac_cv_iconv_omits_bom=no
+    make CC=gcc uname_S=FreeBSD uname_R="$(uname -r | cut -d- -f1)" uname_M=amd64 \
+        NO_GETTEXT=YesPlease NO_TCLTK=YesPlease NO_ICONV=YesPlease \
+        NO_PERL=YesPlease
+}
+
+package() {
+    cd "$srcdir/git-$pkgver"
+    make CC=gcc uname_S=FreeBSD uname_R="$(uname -r | cut -d- -f1)" uname_M=amd64 \
+        NO_GETTEXT=YesPlease NO_TCLTK=YesPlease NO_ICONV=YesPlease \
+        NO_PERL=YesPlease DESTDIR="$pkgdir" install
+}

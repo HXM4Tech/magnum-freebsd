@@ -1,0 +1,49 @@
+pkgname=gcc
+pkgver=16.2.0
+pkgrel=1
+pkgdesc='GNU C and C++ compiler for Magnum FreeBSD'
+arch=('x86_64_freebsd')
+url='https://gcc.gnu.org/'
+license=('GPL-3.0-or-later' 'GFDL-2.1-or-later' 'GCC-exception-3.1')
+depends=('freebsd-libc' 'binutils' 'gmp' 'mpfr' 'mpc' 'isl' 'zlib')
+makedepends=('perl')
+options=('!strip' 'staticlibs')
+source=("https://ftp.task.gda.pl/pub/gnu/gcc/gcc-${pkgver}/gcc-${pkgver}.tar.xz")
+sha256sums=('SKIP')
+
+_freebsd_target="x86_64-unknown-freebsd$(uname -r | sed 's/-.*//')"
+
+prepare() {
+    cd "$srcdir/gcc-$pkgver"
+    "$startdir/patch-source.sh"
+}
+
+build() {
+    cd "$srcdir/gcc-$pkgver"
+    mkdir -p build
+    cd build
+    GCC_FREEBSD_SYSROOT=/ CONFIG_SITE= ../configure \
+        --build="$_freebsd_target" \
+        --host="$_freebsd_target" \
+        --target="$_freebsd_target" \
+        --prefix=/usr --libdir=/usr/lib --with-sysroot=/ \
+        --enable-languages=c,c++ --disable-multilib \
+        --disable-bootstrap --disable-libsanitizer --disable-libssp \
+        --disable-libquadmath --disable-libgomp --enable-shared \
+        --enable-threads=posix
+    make
+}
+
+package() {
+    cd "$srcdir/gcc-$pkgver/build"
+    make DESTDIR="$pkgdir" install
+    ln -sf gcc "$pkgdir/usr/bin/cc"
+    ln -sf g++ "$pkgdir/usr/bin/c++"
+    local tool
+    for tool in gcc g++ cpp; do
+        [ -x "$pkgdir/usr/bin/${_freebsd_target}-$tool" ] || \
+            ln -sf "$tool" "$pkgdir/usr/bin/${_freebsd_target}-$tool"
+        ln -sf "${_freebsd_target}-$tool" \
+            "$pkgdir/usr/bin/x86_64-unknown-freebsd-$tool"
+    done
+}

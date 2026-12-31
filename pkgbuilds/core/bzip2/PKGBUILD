@@ -1,0 +1,32 @@
+pkgname=bzip2
+pkgver=1.0.8
+pkgrel=1
+pkgdesc='High-quality block-sorting file compressor'
+arch=('x86_64_freebsd')
+url='https://sourceware.org/bzip2/'
+license=('BSD-3-Clause')
+depends=('freebsd-libc')
+source=("https://sourceware.org/pub/bzip2/bzip2-${pkgver}.tar.gz")
+sha256sums=('SKIP')
+
+build() {
+    cd "$srcdir/bzip2-$pkgver"
+    make -f Makefile-libbz2_so CC=gcc AR=ar RANLIB=ranlib
+    make bzip2 CC=gcc AR=ar RANLIB=ranlib
+}
+
+package() {
+    cd "$srcdir/bzip2-$pkgver"
+    install -Dm755 bzip2 "$pkgdir/usr/bin/bzip2"
+    ln -s bzip2 "$pkgdir/usr/bin/bunzip2"
+    ln -s bzip2 "$pkgdir/usr/bin/bzcat"
+    install -Dm644 bzlib.h "$pkgdir/usr/include/bzlib.h"
+    install -Dm644 libbz2.a "$pkgdir/usr/lib/libbz2.a"
+    local so
+    for so in libbz2.so.*; do
+        [ -f "$so" ] && install -Dm755 "$so" "$pkgdir/usr/lib/$so"
+    done
+    local soname
+    soname=$(basename "$(find "$pkgdir/usr/lib" -maxdepth 1 -type f -name 'libbz2.so.*' | head -n1)")
+    ln -s "$soname" "$pkgdir/usr/lib/libbz2.so"
+}

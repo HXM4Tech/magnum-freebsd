@@ -1,0 +1,7 @@
+[Unit]
+Description=System Initialization
+DefaultDependencies=no
+Wants=local-fs.target swap.target
+After=local-fs.target swap.target
+Conflicts=emergency.service emergency.target shutdown.target
+Before=emergency.service emergency.target shutdown.target

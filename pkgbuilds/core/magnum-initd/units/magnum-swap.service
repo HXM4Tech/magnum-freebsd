@@ -1,0 +1,10 @@
+[Unit]
+Description=Activate Swap Devices
+DefaultDependencies=no
+Before=swap.target shutdown.target
+Conflicts=shutdown.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/lib/magnum-initd/fstab-mount swap

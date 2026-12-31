@@ -1,0 +1,22 @@
+pkgname=cmake
+pkgver=4.5.2
+pkgrel=1
+pkgdesc='Cross-platform build system generator'
+arch=('x86_64_freebsd')
+url='https://cmake.org/'
+license=('BSD-3-Clause')
+depends=('freebsd-libc' 'openssl')
+source=("https://github.com/Kitware/CMake/releases/download/v${pkgver}/cmake-${pkgver}.tar.gz")
+sha256sums=('SKIP')
+
+build() {
+    cd "$srcdir/cmake-$pkgver"
+    ./bootstrap --prefix=/usr --parallel="$(nproc)" -- \
+        -DCMAKE_USE_OPENSSL=ON
+    make -j"$(nproc)"
+}
+
+package() {
+    cd "$srcdir/cmake-$pkgver"
+    make DESTDIR="$pkgdir" install
+}

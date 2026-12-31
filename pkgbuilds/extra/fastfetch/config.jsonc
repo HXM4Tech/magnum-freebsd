@@ -1,0 +1,35 @@
+{
+  "logo": {
+    "type": "file-raw",
+    "source": "/usr/share/pixmaps/magnum-logo.ansi.txt"
+  },
+  "display": {
+    "color": {
+      "keys": "blue",
+      "title": "blue"
+    }
+  },
+  "modules": [
+    "title",
+    "separator",
+    "os",
+    "host",
+    "kernel",
+    "uptime",
+    {
+      "type": "packages",
+      "format": "{pacman} (pacman)"
+    },
+    "shell",
+    "terminal",
+    {
+      "type": "command",
+      "key": "TTY",
+      "text": "tty",
+      "useOutput": "stdout"
+    },
+    "cpu",
+    "memory",
+    "disk"
+  ]
+}

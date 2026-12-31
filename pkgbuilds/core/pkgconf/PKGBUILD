@@ -1,0 +1,23 @@
+pkgname=pkgconf
+pkgver=3.0.11
+pkgrel=1
+pkgdesc='pkg-config compatible dependency metadata tool'
+arch=('x86_64_freebsd')
+url='https://github.com/pkgconf/pkgconf'
+license=('ISC')
+depends=('freebsd-libc')
+source=("https://github.com/pkgconf/pkgconf/releases/download/pkgconf-${pkgver}/pkgconf-${pkgver}.tar.xz")
+sha256sums=('SKIP')
+
+build() {
+    source "$startdir/../../_common/tools.sh"
+    cd "$srcdir/pkgconf-$pkgver"
+    configure_native --with-pkg-config-dir=/usr/lib/pkgconfig:/usr/share/pkgconfig
+    make
+}
+
+package() {
+    cd "$srcdir/pkgconf-$pkgver"
+    make DESTDIR="$pkgdir" install
+    ln -s pkgconf "$pkgdir/usr/bin/pkg-config"
+}

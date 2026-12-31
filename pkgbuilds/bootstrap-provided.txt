@@ -1,0 +1,82 @@
+# Packages already installed in the bootstrap sysroot by build-bootstrap/README.md.
+# Even though the bootstrap's pacman database starts empty, these packages are
+# present in the VM image and treated as provided by pkgbuilds/build-all.sh.
+#
+# Keep this list synchronized with every install step in build-bootstrap/README.md.
+# Not installed as standalone packages in the bootstrap:
+# - gmp, mpfr, mpc, isl (bundled in-tree inside GCC in sections 3.2 and 6.2)
+# - grub (only host grub-mkimage and i386-pc modules are used in section 10.2)
+# - perl, python (not installed in bootstrap; built early inside the VM)
+# - autoconf, automake, libtool, ninja, meson, rustup, cmake, fastfetch
+
+# Sections 1.2, 9.1, 9.2: Directory layout, merged-usr symlinks, and base system files
+filesystem
+
+# Sections 2.4-2.5: FreeBSD split packages
+freebsd-kernel
+freebsd-libc
+freebsd-utils
+
+# Section 4.1: Core libraries
+ncurses
+readline
+zlib
+bzip2
+xz
+zstd
+expat
+libffi
+
+# Sections 4.2-4.3: OpenSSL and libarchive
+openssl
+libarchive
+
+# Section 4.4: HTTP/2 and HTTP/3 libraries
+nghttp2
+nghttp3
+ngtcp2
+
+# Sections 5.1-5.2: Shell and coreutils
+bash
+bash-completion
+coreutils
+
+# Section 5.3: Standard GNU and build utilities
+sed
+grep
+gawk
+diffutils
+findutils
+patch
+tar
+gzip
+less
+make
+m4
+bison
+flex
+file
+time
+pkgconf
+which
+
+# Sections 5.4-5.10: Networking, build tools, util-linux, fakeroot, PAM, and shadow
+curl
+wget
+bmake
+util-linux
+fakeroot
+pam
+shadow
+
+# Sections 6.1-6.2: Native binutils and GCC
+binutils
+gcc
+
+# Sections 7.1-7.6: Additional tools
+git
+nano
+vim
+pacman
+magnum-initd
+gettext

@@ -1,0 +1,14 @@
+[Unit]
+Description=Update Runtime Linker Cache
+DefaultDependencies=no
+After=local-fs.target
+Before=sysinit.target shutdown.target
+Conflicts=shutdown.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=-/usr/bin/ldconfig /usr/lib
+
+[Install]
+WantedBy=sysinit.target

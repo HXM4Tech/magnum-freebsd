@@ -1,0 +1,22 @@
+pkgname=expat
+pkgver=2.11.0
+pkgrel=1
+pkgdesc='Stream-oriented XML parser library'
+arch=('x86_64_freebsd')
+url='https://libexpat.github.io/'
+license=('MIT')
+depends=('freebsd-libc')
+source=("https://github.com/libexpat/libexpat/releases/download/R_${pkgver//./_}/expat-${pkgver}.tar.xz")
+sha256sums=('SKIP')
+
+build() {
+    source "$startdir/../../_common/tools.sh"
+    cd "$srcdir/expat-$pkgver"
+    configure_native --disable-static
+    make
+}
+
+package() {
+    cd "$srcdir/expat-$pkgver"
+    make DESTDIR="$pkgdir" install
+}

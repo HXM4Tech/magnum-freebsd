@@ -1,0 +1,23 @@
+pkgname=autoconf
+pkgver=2.73
+pkgrel=1
+pkgdesc='GNU tools for generating configure scripts'
+arch=('any')
+url='https://www.gnu.org/software/autoconf/'
+license=('GPL-3.0-or-later')
+depends=('m4' 'perl')
+makedepends=('perl')
+source=("https://ftp.task.gda.pl/pub/gnu/autoconf/autoconf-${pkgver}.tar.xz")
+sha256sums=('SKIP')
+
+build() {
+    source "$startdir/../../_common/tools.sh"
+    cd "$srcdir/autoconf-$pkgver"
+    configure_native
+    make
+}
+
+package() {
+    cd "$srcdir/autoconf-$pkgver"
+    make DESTDIR="$pkgdir" install
+}

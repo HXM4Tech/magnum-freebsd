@@ -1,0 +1,22 @@
+pkgname=which
+pkgver=2.26
+pkgrel=1
+pkgdesc='GNU utility to locate commands in PATH'
+arch=('x86_64_freebsd')
+url='https://www.gnu.org/software/which/'
+license=('GPL-3.0-or-later')
+depends=('freebsd-libc')
+source=("https://ftp.task.gda.pl/pub/gnu/which/which-${pkgver}.tar.gz")
+sha256sums=('SKIP')
+
+build() {
+    source "$startdir/../../_common/tools.sh"
+    cd "$srcdir/which-$pkgver"
+    configure_native
+    make CFLAGS='-std=gnu17 -O2 -include stdbool.h'
+}
+
+package() {
+    cd "$srcdir/which-$pkgver"
+    make DESTDIR="$pkgdir" install
+}

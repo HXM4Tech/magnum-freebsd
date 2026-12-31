@@ -1,0 +1,40 @@
+pkgname=magnum-initd
+pkgver=0.0.0
+pkgrel=1
+pkgdesc='systemd-compatible PID 1 service manager for Magnum FreeBSD'
+arch=('x86_64_freebsd')
+url='https://github.com/HXM4Tech/magnum-freebsd/'
+license=('BSD-2-Clause')
+depends=('freebsd-libc' 'shadow')
+makedepends=('rustup')
+options=('!strip')
+
+prepare() {
+    rustup toolchain install stable --profile minimal
+    rustup target add x86_64-unknown-freebsd --toolchain stable
+}
+
+build() {
+    CARGO_TARGET_DIR="$srcdir/target" \
+    CARGO_TARGET_X86_64_UNKNOWN_FREEBSD_LINKER="${CARGO_TARGET_X86_64_UNKNOWN_FREEBSD_LINKER:-gcc}" \
+    CC=gcc AR=ar SYSROOT=/ \
+    rustup run stable cargo build --manifest-path "$startdir/Cargo.toml" \
+        --release --target x86_64-unknown-freebsd
+}
+
+package() {
+    local bindir="$srcdir/target/x86_64-unknown-freebsd/release"
+    install -Dm755 "$bindir/magnum-initd" "$pkgdir/usr/bin/magnum-initd"
+    ln -s magnum-initd "$pkgdir/usr/bin/init"
+    install -Dm755 "$bindir/systemctl" "$pkgdir/usr/bin/systemctl"
+    install -Dm755 "$bindir/magnum-getty" "$pkgdir/usr/bin/magnum-getty"
+    install -Dm755 "$bindir/sulogin-shell" "$pkgdir/usr/lib/magnum-initd/sulogin-shell"
+    install -Dm755 "$bindir/fstab-mount" "$pkgdir/usr/lib/magnum-initd/fstab-mount"
+    for command in reboot poweroff halt shutdown; do
+        ln -s systemctl "$pkgdir/usr/bin/$command"
+    done
+    install -Dm644 "$startdir/completions/systemctl" \
+        "$pkgdir/usr/share/bash-completion/completions/systemctl"
+    install -d "$pkgdir/usr/lib/systemd/system"
+    install -m644 "$startdir"/units/* "$pkgdir/usr/lib/systemd/system/"
+}

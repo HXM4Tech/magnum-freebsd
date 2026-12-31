@@ -1,0 +1,22 @@
+pkgname=libtool
+pkgver=2.5.4
+pkgrel=1
+pkgdesc='GNU generic library support script'
+arch=('any')
+url='https://www.gnu.org/software/libtool/'
+license=('GPL-2.0-or-later')
+depends=('m4')
+source=("https://ftp.task.gda.pl/pub/gnu/libtool/libtool-${pkgver}.tar.xz")
+sha256sums=('SKIP')
+
+build() {
+    source "$startdir/../../_common/tools.sh"
+    cd "$srcdir/libtool-$pkgver"
+    configure_native --disable-static
+    make
+}
+
+package() {
+    cd "$srcdir/libtool-$pkgver"
+    make DESTDIR="$pkgdir" install
+}

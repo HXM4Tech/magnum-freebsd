@@ -1,0 +1,22 @@
+pkgname=time
+pkgver=1.10
+pkgrel=1
+pkgdesc='GNU utility that times command execution'
+arch=('x86_64_freebsd')
+url='https://www.gnu.org/software/time/'
+license=('GPL-3.0-or-later')
+depends=('freebsd-libc')
+source=("https://ftp.task.gda.pl/pub/gnu/time/time-${pkgver}.tar.xz")
+sha256sums=('SKIP')
+
+build() {
+    source "$startdir/../../_common/tools.sh"
+    cd "$srcdir/time-$pkgver"
+    configure_native
+    make
+}
+
+package() {
+    cd "$srcdir/time-$pkgver"
+    make DESTDIR="$pkgdir" install
+}

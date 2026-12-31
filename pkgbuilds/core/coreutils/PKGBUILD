@@ -1,0 +1,27 @@
+pkgname=coreutils
+pkgver=9.12
+pkgrel=1
+pkgdesc='GNU file, shell, and text manipulation utilities'
+arch=('x86_64_freebsd')
+url='https://www.gnu.org/software/coreutils/'
+license=('GPL-3.0-or-later')
+depends=('freebsd-libc')
+source=("https://ftp.task.gda.pl/pub/gnu/coreutils/coreutils-${pkgver}.tar.xz")
+sha256sums=('SKIP')
+
+prepare() {
+    cd "$srcdir/coreutils-$pkgver"
+    "$startdir/patch-source.sh"
+}
+
+build() {
+    source "$startdir/../../_common/tools.sh"
+    cd "$srcdir/coreutils-$pkgver"
+    configure_native --enable-no-install-program=kill,uptime
+    make
+}
+
+package() {
+    cd "$srcdir/coreutils-$pkgver"
+    make DESTDIR="$pkgdir" install
+}

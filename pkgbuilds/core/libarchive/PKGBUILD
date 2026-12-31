@@ -1,0 +1,26 @@
+pkgname=libarchive
+pkgver=3.8.11
+pkgrel=1
+pkgdesc='Multi-format archive and compression library'
+arch=('x86_64_freebsd')
+url='https://www.libarchive.org/'
+license=('BSD-2-Clause')
+depends=('freebsd-libc' 'zlib' 'bzip2' 'xz' 'zstd' 'openssl' 'expat')
+source=("https://github.com/libarchive/libarchive/releases/download/v${pkgver}/libarchive-${pkgver}.tar.xz")
+sha256sums=('SKIP')
+
+build() {
+    source "$startdir/../../_common/tools.sh"
+    cd "$srcdir/libarchive-$pkgver"
+    configure_native --disable-static \
+        --with-zlib --with-bz2lib --with-lzma --with-zstd --with-openssl \
+        --without-xml2 --with-expat
+    make
+}
+
+package() {
+    cd "$srcdir/libarchive-$pkgver"
+    make DESTDIR="$pkgdir" install
+    rm -f "$pkgdir/usr/lib"/*.la
+    sed -i 's|^prefix=.*|prefix=/usr|' "$pkgdir/usr/lib/pkgconfig/libarchive.pc"
+}

@@ -1,0 +1,45 @@
+pkgname=fastfetch
+pkgver=2.73.1
+pkgrel=1
+pkgdesc='Fast system information tool with Magnum logo defaults'
+arch=('x86_64_freebsd')
+url='https://github.com/fastfetch-cli/fastfetch'
+license=('MIT')
+depends=('freebsd-libc' 'filesystem')
+makedepends=('cmake' 'pkgconf')
+source=("https://github.com/fastfetch-cli/fastfetch/archive/refs/tags/${pkgver}.tar.gz"
+        'config.jsonc')
+sha256sums=('SKIP' 'SKIP')
+
+prepare() {
+    cd "$srcdir/fastfetch-$pkgver"
+    "$startdir/patch-source.sh"
+}
+
+build() {
+    cmake -S "$srcdir/fastfetch-$pkgver" -B "$srcdir/build" \
+        -DCMAKE_BUILD_TYPE=Release \
+        -DCMAKE_INSTALL_PREFIX=/usr \
+        -DCMAKE_INSTALL_SYSCONFDIR=/etc \
+        -DBUILD_TESTS=OFF \
+        -DBUILD_FLASHFETCH=OFF \
+        -DMODULE_DISABLE_BLUETOOTH=ON \
+        -DMODULE_DISABLE_BLUETOOTHRADIO=ON \
+        -DMODULE_DISABLE_GAMEPAD=ON \
+        -DMODULE_DISABLE_KEYBOARD=ON \
+        -DMODULE_DISABLE_MOUSE=ON \
+        -DMODULE_DISABLE_DISKIO=ON \
+        -DMODULE_DISABLE_PHYSICALDISK=ON \
+        -DSET_TWEAK=OFF \
+        -DENABLE_IMAGE_LOGO=OFF \
+        -DENABLE_LUA=OFF \
+        -DENABLE_LIBZFS=OFF \
+        -DENABLE_SYSTEM_YYJSON=OFF
+    cmake --build "$srcdir/build" --parallel "$(nproc)"
+}
+
+package() {
+    DESTDIR="$pkgdir" cmake --install "$srcdir/build"
+    install -Dm644 "$startdir/config.jsonc" \
+        "$pkgdir/etc/xdg/fastfetch/config.jsonc"
+}

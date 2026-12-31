@@ -1,0 +1,22 @@
+pkgname=mpfr
+pkgver=4.2.2
+pkgrel=1
+pkgdesc='GNU multiple precision floating-point library'
+arch=('x86_64_freebsd')
+url='https://www.mpfr.org/'
+license=('LGPL-3.0-or-later')
+depends=('freebsd-libc' 'gmp')
+source=("https://ftp.task.gda.pl/pub/gnu/mpfr/mpfr-${pkgver}.tar.xz")
+sha256sums=('SKIP')
+
+build() {
+    source "$startdir/../../_common/tools.sh"
+    cd "$srcdir/mpfr-$pkgver"
+    configure_native --with-gmp=/usr --disable-static
+    make
+}
+
+package() {
+    cd "$srcdir/mpfr-$pkgver"
+    make DESTDIR="$pkgdir" install
+}

@@ -1,0 +1,4 @@
+[Unit]
+Description=System Shutdown
+DefaultDependencies=no
+RefuseManualStart=yes

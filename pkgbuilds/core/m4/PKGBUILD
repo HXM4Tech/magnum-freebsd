@@ -1,0 +1,22 @@
+pkgname=m4
+pkgver=1.4.21
+pkgrel=1
+pkgdesc='GNU macro processor'
+arch=('x86_64_freebsd')
+url='https://www.gnu.org/software/m4/'
+license=('GPL-3.0-or-later')
+depends=('freebsd-libc')
+source=("https://ftp.task.gda.pl/pub/gnu/m4/m4-${pkgver}.tar.xz")
+sha256sums=('SKIP')
+
+build() {
+    source "$startdir/../../_common/tools.sh"
+    cd "$srcdir/m4-$pkgver"
+    configure_native
+    make
+}
+
+package() {
+    cd "$srcdir/m4-$pkgver"
+    make DESTDIR="$pkgdir" install
+}

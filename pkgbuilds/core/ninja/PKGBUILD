@@ -1,0 +1,20 @@
+pkgname=ninja
+pkgver=1.13.1
+pkgrel=1
+pkgdesc='Small build system with a focus on speed'
+arch=('x86_64_freebsd')
+url='https://ninja-build.org/'
+license=('Apache-2.0')
+depends=('freebsd-libc')
+makedepends=('python')
+source=("https://github.com/ninja-build/ninja/archive/refs/tags/v${pkgver}.tar.gz")
+sha256sums=('SKIP')
+
+build() {
+    cd "$srcdir/ninja-$pkgver"
+    CXX=g++ python3 configure.py --bootstrap
+}
+
+package() {
+    install -Dm755 "$srcdir/ninja-$pkgver/ninja" "$pkgdir/usr/bin/ninja"
+}

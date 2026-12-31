@@ -1,0 +1,7 @@
+NAME="Magnum FreeBSD"
+PRETTY_NAME="Magnum FreeBSD"
+ID=magnum
+BUILD_ID=stream
+DEFAULT_HOSTNAME=magnum
+HOME_URL="https://github.com/HXM4Tech/magnum-freebsd/"
+ANSI_COLOR="0;34"

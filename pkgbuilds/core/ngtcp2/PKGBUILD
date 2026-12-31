@@ -1,0 +1,29 @@
+pkgname=ngtcp2
+pkgver=1.27.1
+pkgrel=1
+pkgdesc='IETF QUIC protocol implementation with OpenSSL backend'
+arch=('x86_64_freebsd')
+url='https://github.com/ngtcp2/ngtcp2'
+license=('MIT')
+depends=('freebsd-libc' 'nghttp3' 'openssl')
+makedepends=('autoconf' 'automake' 'libtool')
+source=("https://github.com/ngtcp2/ngtcp2/releases/download/v${pkgver}/ngtcp2-${pkgver}.tar.xz")
+sha256sums=('SKIP')
+
+prepare() {
+    cd "$srcdir/ngtcp2-$pkgver"
+    autoreconf -fi
+}
+
+build() {
+    source "$startdir/../../_common/tools.sh"
+    cd "$srcdir/ngtcp2-$pkgver"
+    PKG_CONFIG_PATH=/usr/lib/pkgconfig configure_native \
+        --enable-lib-only --with-openssl
+    make
+}
+
+package() {
+    cd "$srcdir/ngtcp2-$pkgver"
+    make DESTDIR="$pkgdir" install
+}

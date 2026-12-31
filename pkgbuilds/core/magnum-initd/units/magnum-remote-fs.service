@@ -1,0 +1,11 @@
+[Unit]
+Description=Mount Remote File Systems
+DefaultDependencies=no
+After=remote-fs-pre.target network.target
+Before=remote-fs.target shutdown.target
+Conflicts=shutdown.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/lib/magnum-initd/fstab-mount remote

@@ -1,0 +1,9 @@
+[Unit]
+Description=Unmount Filesystems
+DefaultDependencies=no
+After=shutdown.target
+Before=umount.target final.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/lib/magnum-initd/fstab-mount umount

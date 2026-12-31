@@ -1,0 +1,22 @@
+pkgname=nghttp2
+pkgver=1.72.0
+pkgrel=1
+pkgdesc='HTTP/2 protocol implementation library'
+arch=('x86_64_freebsd')
+url='https://nghttp2.org/'
+license=('MIT')
+depends=('freebsd-libc')
+source=("https://github.com/nghttp2/nghttp2/releases/download/v${pkgver}/nghttp2-${pkgver}.tar.gz")
+sha256sums=('SKIP')
+
+build() {
+    source "$startdir/../../_common/tools.sh"
+    cd "$srcdir/nghttp2-$pkgver"
+    configure_native --disable-static --enable-lib-only
+    make
+}
+
+package() {
+    cd "$srcdir/nghttp2-$pkgver"
+    make DESTDIR="$pkgdir" install
+}

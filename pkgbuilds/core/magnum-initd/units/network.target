@@ -1,0 +1,6 @@
+[Unit]
+Description=Network
+RefuseManualStart=yes
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,42 @@
+_pacman_magnum()
+{
+    local cur prev words cword
+    _init_completion || return
+
+    local operations='-D --database -F --files -Q --query -R --remove -S --sync -T --deptest -U --upgrade -V --version -h --help'
+    local installed sync_packages
+
+    case "$prev" in
+        -R|-Q)
+            installed=$(pacman -Qq 2>/dev/null)
+            COMPREPLY=( $(compgen -W "$installed" -- "$cur") )
+            return
+            ;;
+        -U)
+            COMPREPLY=( $(compgen -f -- "$cur") )
+            return
+            ;;
+        -S)
+            sync_packages=$(pacman -Slq 2>/dev/null)
+            COMPREPLY=( $(compgen -W "$sync_packages" -- "$cur") )
+            return
+            ;;
+        -D|-F|-T)
+            return
+            ;;
+    esac
+
+    if [[ $cur == -* ]]; then
+        COMPREPLY=( $(compgen -W "$operations" -- "$cur") )
+    elif [[ ${words[1]} == -S ]]; then
+        sync_packages=$(pacman -Slq 2>/dev/null)
+        COMPREPLY=( $(compgen -W "$sync_packages" -- "$cur") )
+    elif [[ ${words[1]} == -R || ${words[1]} == -Q ]]; then
+        installed=$(pacman -Qq 2>/dev/null)
+        COMPREPLY=( $(compgen -W "$installed" -- "$cur") )
+    elif [[ ${words[1]} == -U ]]; then
+        COMPREPLY=( $(compgen -f -- "$cur") )
+    fi
+}
+
+complete -F _pacman_magnum pacman

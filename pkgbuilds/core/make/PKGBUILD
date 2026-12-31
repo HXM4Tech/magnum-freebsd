@@ -1,0 +1,22 @@
+pkgname=make
+pkgver=4.4.1
+pkgrel=1
+pkgdesc='GNU build automation tool'
+arch=('x86_64_freebsd')
+url='https://www.gnu.org/software/make/'
+license=('GPL-3.0-or-later')
+depends=('freebsd-libc')
+source=("https://ftp.task.gda.pl/pub/gnu/make/make-${pkgver}.tar.gz")
+sha256sums=('SKIP')
+
+build() {
+    source "$startdir/../../_common/tools.sh"
+    cd "$srcdir/make-$pkgver"
+    configure_native
+    make CFLAGS='-std=gnu17 -O2 -include stdbool.h'
+}
+
+package() {
+    cd "$srcdir/make-$pkgver"
+    make DESTDIR="$pkgdir" install
+}

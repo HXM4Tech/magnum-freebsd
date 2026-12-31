@@ -1,0 +1,22 @@
+pkgname=nano
+pkgver=9.4
+pkgrel=1
+pkgdesc='Small, friendly text editor'
+arch=('x86_64_freebsd')
+url='https://www.nano-editor.org/'
+license=('GPL-3.0-or-later')
+depends=('freebsd-libc' 'ncurses')
+source=("https://ftp.task.gda.pl/pub/gnu/nano/nano-${pkgver}.tar.xz")
+sha256sums=('SKIP')
+
+build() {
+    source "$startdir/../../_common/tools.sh"
+    cd "$srcdir/nano-$pkgver"
+    configure_native --enable-utf8 --disable-mouse --disable-libmagic
+    make
+}
+
+package() {
+    cd "$srcdir/nano-$pkgver"
+    make DESTDIR="$pkgdir" install
+}

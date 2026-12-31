@@ -1,0 +1,6 @@
+[Unit]
+Description=System Halt
+DefaultDependencies=no
+Requires=magnum-halt.service
+After=magnum-halt.service
+AllowIsolate=yes

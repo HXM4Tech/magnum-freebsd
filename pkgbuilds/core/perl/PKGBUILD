@@ -1,0 +1,23 @@
+pkgname=perl
+pkgver=5.44.0
+pkgrel=1
+pkgdesc='Practical Extraction and Report Language runtime'
+arch=('x86_64_freebsd')
+url='https://www.perl.org/'
+license=('Artistic-1.0-Perl' 'GPL-1.0-or-later')
+depends=('freebsd-libc')
+source=("https://www.cpan.org/src/5.0/perl-${pkgver}.tar.gz")
+sha256sums=('SKIP')
+
+build() {
+    cd "$srcdir/perl-$pkgver"
+    CC=gcc ./Configure -des -Dprefix=/usr -Dvendorprefix=/usr \
+        -Dsiteprefix=/usr/local -Dcc=gcc -Duseshrplib \
+        -Dman1dir=none -Dman3dir=none
+    make
+}
+
+package() {
+    cd "$srcdir/perl-$pkgver"
+    make DESTDIR="$pkgdir" install
+}

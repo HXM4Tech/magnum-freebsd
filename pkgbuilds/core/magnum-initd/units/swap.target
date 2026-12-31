@@ -1,0 +1,7 @@
+[Unit]
+Description=Swaps
+DefaultDependencies=no
+Wants=magnum-swap.service
+After=magnum-swap.service
+Conflicts=shutdown.target
+Before=shutdown.target

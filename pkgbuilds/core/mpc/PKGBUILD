@@ -1,0 +1,22 @@
+pkgname=mpc
+pkgver=1.3.1
+pkgrel=1
+pkgdesc='GNU multiple precision complex arithmetic library'
+arch=('x86_64_freebsd')
+url='https://www.multiprecision.org/mpc/'
+license=('LGPL-3.0-or-later')
+depends=('freebsd-libc' 'gmp' 'mpfr')
+source=("https://ftp.task.gda.pl/pub/gnu/mpc/mpc-${pkgver}.tar.gz")
+sha256sums=('SKIP')
+
+build() {
+    source "$startdir/../../_common/tools.sh"
+    cd "$srcdir/mpc-$pkgver"
+    configure_native --with-gmp=/usr --with-mpfr=/usr --disable-static
+    make
+}
+
+package() {
+    cd "$srcdir/mpc-$pkgver"
+    make DESTDIR="$pkgdir" install
+}

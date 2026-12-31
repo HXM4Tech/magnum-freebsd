@@ -1,0 +1,6 @@
+[Unit]
+Description=Emergency Mode
+DefaultDependencies=no
+Requires=emergency.service
+After=emergency.service
+AllowIsolate=yes

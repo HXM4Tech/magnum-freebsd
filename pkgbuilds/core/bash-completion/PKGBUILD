@@ -1,0 +1,21 @@
+pkgname=bash-completion
+pkgver=2.19.0
+pkgrel=1
+pkgdesc='Programmable completion functions for Bash'
+arch=('any')
+url='https://github.com/scop/bash-completion'
+license=('GPL-2.0-or-later')
+depends=('bash')
+source=("https://github.com/scop/bash-completion/releases/download/${pkgver}/bash-completion-${pkgver}.tar.xz")
+sha256sums=('SKIP')
+
+build() {
+    cd "$srcdir/bash-completion-$pkgver"
+    ./configure --prefix=/usr --sysconfdir=/etc --localstatedir=/var
+    make
+}
+
+package() {
+    cd "$srcdir/bash-completion-$pkgver"
+    make DESTDIR="$pkgdir" install
+}

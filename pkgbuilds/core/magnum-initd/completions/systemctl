@@ -1,0 +1,122 @@
+# Bash completion for magnum-initd's systemctl.
+
+_magnum_systemctl_units() {
+    local -a units=()
+    local unit
+
+    if ! command -v systemctl >/dev/null 2>&1; then
+        return
+    fi
+
+    while IFS= read -r unit; do
+        [[ -n "$unit" ]] && units+=("$unit")
+    done < <(
+        {
+            systemctl list-unit-files --no-pager 2>/dev/null |
+                awk '$1 ~ /\.(service|target|socket|timer|path)$/ { print $1 }'
+            systemctl list-units --all --no-pager 2>/dev/null |
+                awk '$1 ~ /\.(service|target|socket|timer|path)$/ { print $1 }'
+        } | sort -u
+    )
+
+    printf '%s\n' "${units[@]}"
+}
+
+_magnum_systemctl() {
+    local cur prev word command_name='' command_index=-1 i
+    local prog=${COMP_WORDS[0]##*/}
+    local unit
+    local -a commands options unit_types states units targets
+    cur=${COMP_WORDS[COMP_CWORD]}
+    prev=''
+    (( COMP_CWORD > 0 )) && prev=${COMP_WORDS[COMP_CWORD-1]}
+
+    if [[ "$prog" != systemctl ]]; then
+        if [[ "$prog" == shutdown && "$cur" == -* ]]; then
+            COMPREPLY=( $(compgen -W '-r -H' -- "$cur") )
+        else
+            COMPREPLY=()
+        fi
+        return
+    fi
+
+    commands=(
+        list-units status start stop restart reload is-active is-failed reset-failed
+        isolate cat list-unit-files enable disable is-enabled mask unmask get-default
+        set-default daemon-reload default rescue emergency halt poweroff reboot
+    )
+    options=(
+        -h --help --version -a --all -t --type --failed --state --now -q --quiet
+        --no-pager -l --full -f --force
+    )
+    unit_types=(service target socket timer path)
+    states=(loaded not-found masked active inactive failed activating deactivating)
+
+    if [[ "$prev" == -t || "$prev" == --type ]]; then
+        COMPREPLY=( $(compgen -W "${unit_types[*]}" -- "$cur") )
+        return
+    fi
+    if [[ "$prev" == --state ]]; then
+        COMPREPLY=( $(compgen -W "${states[*]}" -- "$cur") )
+        return
+    fi
+    if [[ "$cur" == --type=* ]]; then
+        COMPREPLY=( $(compgen -W "${unit_types[*]}" -- "${cur#--type=}") )
+        COMPREPLY=( "${COMPREPLY[@]/#/--type=}" )
+        return
+    fi
+    if [[ "$cur" == --state=* ]]; then
+        COMPREPLY=( $(compgen -W "${states[*]}" -- "${cur#--state=}") )
+        COMPREPLY=( "${COMPREPLY[@]/#/--state=}" )
+        return
+    fi
+
+    # Find the command while skipping global options and their arguments.
+    for ((i = 1; i < COMP_CWORD; i++)); do
+        word=${COMP_WORDS[i]}
+        case "$word" in
+            -t|--type|--state)
+                ((i++))
+                ;;
+            --type=*|--state=*|-*)
+                ;;
+            *)
+                command_name=$word
+                command_index=$i
+                break
+                ;;
+        esac
+    done
+
+    if (( command_index < 0 )); then
+        if [[ "$cur" == -* ]]; then
+            COMPREPLY=( $(compgen -W "${options[*]}" -- "$cur") )
+        else
+            COMPREPLY=( $(compgen -W "${commands[*]}" -- "$cur") )
+        fi
+        return
+    fi
+
+    case "$command_name" in
+        start|stop|restart|reload|status|is-active|is-failed|reset-failed|isolate|cat|enable|disable|is-enabled|mask|unmask|set-default|list-units)
+            if [[ "$cur" == -* ]]; then
+                COMPREPLY=( $(compgen -W "${options[*]}" -- "$cur") )
+            else
+                mapfile -t units < <(_magnum_systemctl_units)
+                if [[ "$command_name" == isolate || "$command_name" == set-default ]]; then
+                    for unit in "${units[@]}"; do
+                        [[ "$unit" == *.target ]] && targets+=("$unit")
+                    done
+                    COMPREPLY=( $(compgen -W "${targets[*]}" -- "$cur") )
+                else
+                    COMPREPLY=( $(compgen -W "${units[*]}" -- "$cur") )
+                fi
+            fi
+            ;;
+        *)
+            COMPREPLY=()
+            ;;
+    esac
+}
+
+complete -F _magnum_systemctl systemctl reboot poweroff halt shutdown

@@ -1,0 +1,49 @@
+pkgname=base
+pkgver=2026.12.30
+pkgrel=1
+pkgdesc='Minimal Magnum FreeBSD operating system'
+arch=('any')
+license=('custom')
+depends=(
+    'filesystem'
+    'freebsd-kernel'
+    'freebsd-libc'
+    'freebsd-utils'
+    'bash'
+    'bash-completion'
+    'bzip2'
+    'coreutils'
+    'curl'
+    'diffutils'
+    'expat'
+    'findutils'
+    'gettext'
+    'grub'
+    'gawk'
+    'grep'
+    'gzip'
+    'less'
+    'libarchive'
+    'libffi'
+    'ncurses'
+    'openssl'
+    'pacman'
+    'pam'
+    'patch'
+    'readline'
+    'sed'
+    'shadow'
+    'tar'
+    'util-linux'
+    'wget'
+    'xz'
+    'zlib'
+    'zstd'
+    'magnum-initd'
+)
+
+package() {
+    install -d "$pkgdir/usr/share/doc/base"
+    printf '%s\n' 'Metapackage for the Magnum FreeBSD base system.' \
+        > "$pkgdir/usr/share/doc/base/README"
+}

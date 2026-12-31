@@ -1,0 +1,14 @@
+[Unit]
+Description=Rescue Shell
+DefaultDependencies=no
+Conflicts=shutdown.target
+After=sysinit.target
+Before=shutdown.target
+
+[Service]
+Type=exec
+Environment=HOME=/root TERM=xterm PATH=/usr/bin:/bin:/usr/sbin:/sbin
+WorkingDirectory=-/root
+ExecStart=-/usr/lib/magnum-initd/sulogin-shell rescue
+IgnoreSIGPIPE=no
+SendSIGHUP=yes

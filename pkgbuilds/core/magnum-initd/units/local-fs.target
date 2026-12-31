@@ -1,0 +1,9 @@
+[Unit]
+Description=Local File Systems
+DefaultDependencies=no
+Wants=local-fs-pre.target
+Requires=magnum-local-fs.service
+After=local-fs-pre.target magnum-local-fs.service
+Conflicts=shutdown.target
+Before=shutdown.target
+OnFailure=emergency.target

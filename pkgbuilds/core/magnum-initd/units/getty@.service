@@ -1,0 +1,16 @@
+[Unit]
+Description=Getty on %I
+After=getty.target
+
+[Service]
+Type=idle
+StandardInput=tty
+TTYPath=/dev/%I
+TTYReset=yes
+ExecStart=/usr/bin/magnum-getty %I
+Restart=on-failure
+RestartSec=0
+StartLimitIntervalSec=0
+
+[Install]
+WantedBy=getty.target

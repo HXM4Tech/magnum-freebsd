@@ -1,0 +1,29 @@
+pkgname=base-devel
+pkgver=2026.12.30
+pkgrel=1
+pkgdesc='Build tools and native development environment for Magnum FreeBSD'
+arch=('any')
+license=('custom')
+# Keep this list to tools installed by build-bootstrap/README.md.
+depends=(
+    'base'
+    'binutils'
+    'bison'
+    'bmake'
+    'fakeroot'
+    'file'
+    'flex'
+    'gcc'
+    'git'
+    'make'
+    'm4'
+    'pkgconf'
+    'time'
+    'which'
+)
+
+package() {
+    install -d "$pkgdir/usr/share/doc/base-devel"
+    printf '%s\n' 'Metapackage for the Magnum FreeBSD build environment.' \
+        > "$pkgdir/usr/share/doc/base-devel/README"
+}

@@ -1,0 +1,54 @@
+pkgname=pacman
+pkgver=7.1.0
+pkgrel=1
+pkgdesc='Arch Linux package manager ported to Magnum FreeBSD'
+arch=('x86_64_freebsd')
+url='https://archlinux.org/pacman/'
+license=('GPL-2.0-or-later')
+depends=('freebsd-libc' 'curl' 'libarchive' 'bash')
+makedepends=('meson' 'ninja' 'python')
+source=("https://gitlab.archlinux.org/pacman/pacman/-/releases/v${pkgver}/downloads/pacman-${pkgver}.tar.xz"
+        'pacman-completion')
+sha256sums=('SKIP' 'SKIP')
+
+prepare() {
+    cd "$srcdir/pacman-$pkgver"
+    "$startdir/patch-source.sh"
+}
+
+build() {
+    cd "$srcdir/pacman-$pkgver"
+    meson setup build --prefix=/usr --libdir=lib --sysconfdir=/etc \
+        --localstatedir=/var -Dcurl=enabled -Ddoc=disabled -Dgpgme=disabled \
+        -Ddoxygen=disabled -Duse-git-version=false -Di18n=false \
+        -Dscriptlet-shell=/usr/bin/bash -Dldconfig=/usr/bin/true
+    ninja -C build
+}
+
+package() {
+    cd "$srcdir/pacman-$pkgver"
+    DESTDIR="$pkgdir" ninja -C build install
+    install -Dm644 "$startdir/pacman-completion" \
+        "$pkgdir/usr/share/bash-completion/completions/pacman"
+    install -d -m 0755 "$pkgdir/var/lib/pacman/local"
+    printf '9\n' > "$pkgdir/var/lib/pacman/local/ALPM_DB_VERSION"
+    if [ -d "$pkgdir/usr/libdata/pkgconfig" ]; then
+        install -d "$pkgdir/usr/lib/pkgconfig"
+        mv "$pkgdir/usr/libdata/pkgconfig/"*.pc "$pkgdir/usr/lib/pkgconfig/"
+        rmdir "$pkgdir/usr/libdata/pkgconfig" "$pkgdir/usr/libdata" 2>/dev/null || true
+    fi
+    install -d "$pkgdir/usr/share/libalpm/hooks"
+    cat > "$pkgdir/usr/share/libalpm/hooks/10-ldconfig.hook" <<'EOF'
+[Trigger]
+Operation = Install
+Operation = Upgrade
+Operation = Remove
+Type = Path
+Target = usr/lib/*.so*
+
+[Action]
+Description = Updating FreeBSD runtime linker hints...
+When = PostTransaction
+Exec = /usr/bin/ldconfig /usr/lib
+EOF
+}

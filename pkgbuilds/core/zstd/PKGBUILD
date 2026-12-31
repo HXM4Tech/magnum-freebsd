@@ -1,0 +1,20 @@
+pkgname=zstd
+pkgver=1.6.0
+pkgrel=1
+pkgdesc='Zstandard compression library and utilities'
+arch=('x86_64_freebsd')
+url='https://facebook.github.io/zstd/'
+license=('BSD-3-Clause' 'GPL-2.0-or-later')
+depends=('freebsd-libc')
+source=("https://github.com/meta/zstd/releases/download/v${pkgver}/zstd-${pkgver}.tar.gz")
+sha256sums=('SKIP')
+
+build() {
+    cd "$srcdir/zstd-$pkgver"
+    make CC=gcc AR=ar PREFIX=/usr LIBDIR=/usr/lib
+}
+
+package() {
+    cd "$srcdir/zstd-$pkgver"
+    make DESTDIR="$pkgdir" CC=gcc AR=ar PREFIX=/usr LIBDIR=/usr/lib install
+}

@@ -1,0 +1,35 @@
+[package]
+name = "magnum-initd"
+version = "0.0.0"
+edition = "2024"
+description = "systemd-compatible PID 1 service manager for Magnum FreeBSD"
+license = "BSD-2-Clause"
+
+[lib]
+name = "magnum_initd"
+path = "src/lib.rs"
+
+[[bin]]
+name = "magnum-initd"
+path = "src/bin/magnum-initd.rs"
+
+[[bin]]
+name = "systemctl"
+path = "src/bin/systemctl.rs"
+
+[[bin]]
+name = "magnum-getty"
+path = "src/bin/magnum-getty.rs"
+
+[[bin]]
+name = "sulogin-shell"
+path = "src/bin/sulogin-shell.rs"
+
+[[bin]]
+name = "fstab-mount"
+path = "src/bin/fstab-mount.rs"
+
+[profile.release]
+opt-level = 2
+lto = false
+panic = "abort"

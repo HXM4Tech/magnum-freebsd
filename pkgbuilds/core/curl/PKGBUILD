@@ -1,0 +1,25 @@
+pkgname=curl
+pkgver=8.24.0
+pkgrel=1
+pkgdesc='Command line tool and library for transferring data with HTTP/2 and HTTP/3 support'
+arch=('x86_64_freebsd')
+url='https://curl.se/'
+license=('curl')
+depends=('freebsd-libc' 'openssl' 'zlib' 'zstd' 'nghttp2' 'nghttp3' 'ngtcp2')
+source=("https://curl.se/download/curl-${pkgver}.tar.xz")
+sha256sums=('SKIP')
+
+build() {
+    source "$startdir/../../_common/tools.sh"
+    cd "$srcdir/curl-$pkgver"
+    configure_native \
+        --with-openssl --with-zlib --with-zstd \
+        --with-nghttp2 --with-ngtcp2 --with-nghttp3 \
+        --without-libpsl --with-ca-bundle=/etc/ssl/cert.pem
+    make
+}
+
+package() {
+    cd "$srcdir/curl-$pkgver"
+    make DESTDIR="$pkgdir" install
+}

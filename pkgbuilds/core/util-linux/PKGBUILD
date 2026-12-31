@@ -1,0 +1,37 @@
+pkgname=util-linux
+pkgver=2.42.4
+pkgrel=1
+pkgdesc='Essential Linux-style system utilities for Magnum FreeBSD'
+arch=('x86_64_freebsd')
+url='https://github.com/util-linux/util-linux'
+license=('GPL-2.0-or-later' 'LGPL-2.1-or-later')
+depends=('freebsd-libc')
+source=("https://www.kernel.org/pub/linux/utils/util-linux/v2.42/util-linux-${pkgver}.tar.xz")
+sha256sums=('SKIP')
+
+prepare() {
+    cd "$srcdir/util-linux-$pkgver"
+    "$startdir/patch-source.sh"
+}
+
+build() {
+    source "$startdir/../../_common/tools.sh"
+    cd "$srcdir/util-linux-$pkgver"
+    configure_native \
+        --disable-liblastlog2 --disable-use-tty-group --disable-makeinstall-chown \
+        --without-python --without-systemd \
+        --disable-mount --disable-losetup --disable-zramctl --disable-fsck --disable-partx \
+        --disable-uuidd --disable-mountpoint --disable-fallocate --disable-unshare \
+        --disable-nsenter --disable-setpriv --disable-eject --disable-agetty \
+        --disable-cramfs --disable-bfs --disable-minix --disable-fdformat \
+        --disable-ipcs --disable-ipcrm --disable-hwclock --disable-wdctl \
+        --disable-swapon --disable-lslogins --disable-lsmem --disable-chmem \
+        --disable-rfkill --disable-more --disable-login --disable-su --disable-nologin \
+        --disable-chfn-chsh --disable-newgrp --disable-runuser --disable-kill --disable-dmesg
+    make CFLAGS='-O2 -D__BSD_VISIBLE=1 -include xlocale.h'
+}
+
+package() {
+    cd "$srcdir/util-linux-$pkgver"
+    make DESTDIR="$pkgdir" install
+}

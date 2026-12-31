@@ -1,0 +1,22 @@
+pkgname=readline
+pkgver=8.3
+pkgrel=1
+pkgdesc='GNU command line editing library'
+arch=('x86_64_freebsd')
+url='https://tiswww.case.edu/php/chet/readline/rltop.html'
+license=('GPL-3.0-or-later')
+depends=('freebsd-libc' 'ncurses')
+source=("https://ftp.task.gda.pl/pub/gnu/readline/readline-${pkgver}.tar.gz")
+sha256sums=('SKIP')
+
+build() {
+    source "$startdir/../../_common/tools.sh"
+    cd "$srcdir/readline-$pkgver"
+    configure_native --with-curses --disable-static
+    make SHLIB_LIBS='-lncursesw'
+}
+
+package() {
+    cd "$srcdir/readline-$pkgver"
+    make DESTDIR="$pkgdir" install
+}

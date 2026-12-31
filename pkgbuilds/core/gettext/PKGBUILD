@@ -1,0 +1,22 @@
+pkgname=gettext
+pkgver=1.0
+pkgrel=1
+pkgdesc='GNU internationalization and localization tools and runtime library'
+arch=('x86_64_freebsd')
+url='https://www.gnu.org/software/gettext/'
+license=('GPL-3.0-or-later' 'LGPL-2.1-or-later')
+depends=('freebsd-libc')
+source=("https://ftp.task.gda.pl/pub/gnu/gettext/gettext-${pkgver}.tar.xz")
+sha256sums=('SKIP')
+
+build() {
+    source "$startdir/../../_common/tools.sh"
+    cd "$srcdir/gettext-$pkgver"
+    configure_native --disable-java --disable-csharp
+    make
+}
+
+package() {
+    cd "$srcdir/gettext-$pkgver"
+    make DESTDIR="$pkgdir" install
+}

@@ -1,0 +1,22 @@
+pkgname=patch
+pkgver=2.8.1
+pkgrel=1
+pkgdesc='GNU utility to apply patch files'
+arch=('x86_64_freebsd')
+url='https://www.gnu.org/software/patch/'
+license=('GPL-3.0-or-later')
+depends=('freebsd-libc')
+source=("https://ftp.task.gda.pl/pub/gnu/patch/patch-${pkgver}.tar.xz")
+sha256sums=('SKIP')
+
+build() {
+    source "$startdir/../../_common/tools.sh"
+    cd "$srcdir/patch-$pkgver"
+    configure_native
+    make
+}
+
+package() {
+    cd "$srcdir/patch-$pkgver"
+    make DESTDIR="$pkgdir" install
+}

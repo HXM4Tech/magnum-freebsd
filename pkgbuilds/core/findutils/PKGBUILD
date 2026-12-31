@@ -1,0 +1,22 @@
+pkgname=findutils
+pkgver=4.11.0
+pkgrel=1
+pkgdesc='GNU find, xargs, and locate utilities'
+arch=('x86_64_freebsd')
+url='https://www.gnu.org/software/findutils/'
+license=('GPL-3.0-or-later')
+depends=('freebsd-libc')
+source=("https://ftp.task.gda.pl/pub/gnu/findutils/findutils-${pkgver}.tar.xz")
+sha256sums=('SKIP')
+
+build() {
+    source "$startdir/../../_common/tools.sh"
+    cd "$srcdir/findutils-$pkgver"
+    configure_native
+    make
+}
+
+package() {
+    cd "$srcdir/findutils-$pkgver"
+    make DESTDIR="$pkgdir" install
+}

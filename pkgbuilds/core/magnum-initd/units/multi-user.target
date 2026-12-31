@@ -1,0 +1,9 @@
+[Unit]
+Description=Multi-User System
+DefaultDependencies=no
+Requires=basic.target
+Wants=getty.target remote-fs.target
+Conflicts=rescue.service rescue.target shutdown.target
+After=basic.target rescue.service rescue.target
+Before=shutdown.target
+AllowIsolate=yes

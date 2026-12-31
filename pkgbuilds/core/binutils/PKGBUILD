@@ -1,0 +1,46 @@
+pkgname=binutils
+pkgver=2.47
+pkgrel=1
+pkgdesc='GNU assembler, linker, and binary utilities for FreeBSD'
+arch=('x86_64_freebsd')
+url='https://www.gnu.org/software/binutils/'
+license=('GPL-3.0-or-later' 'GFDL-1.3-or-later')
+depends=('freebsd-libc' 'zlib' 'zstd')
+source=("https://ftp.task.gda.pl/pub/gnu/binutils/binutils-${pkgver}.tar.xz")
+sha256sums=('SKIP')
+
+_freebsd_target="x86_64-unknown-freebsd$(uname -r | sed 's/-.*//')"
+
+prepare() {
+    cd "$srcdir/binutils-$pkgver"
+    "$startdir/patch-source.sh"
+}
+
+build() {
+    cd "$srcdir/binutils-$pkgver"
+    mkdir -p build
+    cd build
+    CC=gcc CONFIG_SITE= ../configure \
+        --build="$_freebsd_target" \
+        --host="$_freebsd_target" \
+        --target="$_freebsd_target" \
+        --prefix=/usr --libdir=/usr/lib --with-sysroot=/ \
+        --disable-werror --enable-default-hash-style=gnu
+    make CC=gcc
+}
+
+package() {
+    cd "$srcdir/binutils-$pkgver/build"
+    make CC=gcc tooldir=/usr DESTDIR="$pkgdir" install
+    local tool
+    for tool in as ld ar nm objcopy objdump ranlib readelf strip strings; do
+        if [ -x "$pkgdir/usr/bin/${_freebsd_target}-$tool" ]; then
+            ln -sf "${_freebsd_target}-$tool" \
+                "$pkgdir/usr/bin/x86_64-unknown-freebsd-$tool"
+        elif [ -x "$pkgdir/usr/bin/$tool" ]; then
+            ln -sf "$tool" "$pkgdir/usr/bin/${_freebsd_target}-$tool"
+            ln -sf "${_freebsd_target}-$tool" \
+                "$pkgdir/usr/bin/x86_64-unknown-freebsd-$tool"
+        fi
+    done
+}

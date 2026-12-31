@@ -1,0 +1,22 @@
+pkgname=zlib
+pkgver=1.4
+pkgrel=1
+pkgdesc='Compression library implementing the DEFLATE algorithm'
+arch=('x86_64_freebsd')
+url='https://zlib.net/'
+license=('Zlib')
+depends=('freebsd-libc')
+source=("https://zlib.net/zlib-${pkgver}.tar.xz")
+sha256sums=('SKIP')
+
+build() {
+    cd "$srcdir/zlib-$pkgver"
+    local native_target="x86_64-unknown-freebsd$(uname -r | sed 's/-.*//')"
+    CC=gcc CHOST="$native_target" ./configure --prefix=/usr --libdir=/usr/lib
+    make CC=gcc
+}
+
+package() {
+    cd "$srcdir/zlib-$pkgver"
+    make CC=gcc DESTDIR="$pkgdir" install
+}

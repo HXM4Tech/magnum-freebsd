@@ -1,0 +1,30 @@
+pkgname=fakeroot
+pkgver=2.1.4
+pkgrel=1
+pkgdesc='Run commands in an environment that fakes root privileges'
+arch=('x86_64_freebsd')
+url='https://salsa.debian.org/clint/fakeroot'
+license=('GPL-3.0-or-later')
+depends=('freebsd-libc')
+makedepends=('autoconf' 'automake' 'libtool')
+source=('https://deb.debian.org/debian/pool/main/f/fakeroot/fakeroot_2.1.4.orig.tar.xz')
+sha256sums=('SKIP')
+
+prepare() {
+    cd "$srcdir/fakeroot-2.1.4"
+    "$startdir/patch-source.sh"
+    ./bootstrap
+}
+
+build() {
+    source "$startdir/../../_common/tools.sh"
+    cd "$srcdir/fakeroot-2.1.4"
+    configure_native --disable-static --with-ipc=tcp
+    make
+}
+
+package() {
+    cd "$srcdir/fakeroot-2.1.4"
+    make DESTDIR="$pkgdir" install
+    rm -f "$pkgdir/usr/lib"/*.la
+}

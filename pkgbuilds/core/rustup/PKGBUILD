@@ -1,0 +1,29 @@
+pkgname=rustup
+pkgver=1.29.4
+pkgrel=1
+pkgdesc='Per-user Rust toolchain installer and manager'
+arch=('x86_64_freebsd')
+url='https://rustup.rs/'
+license=('Apache-2.0' 'MIT')
+depends=('freebsd-libc')
+source=("https://static.rust-lang.org/rustup/archive/${pkgver}/x86_64-unknown-freebsd/rustup-init")
+sha256sums=('SKIP')
+
+package() {
+    install -Dm755 "$srcdir/rustup-init" "$pkgdir/usr/lib/rustup/rustup-init"
+    install -d "$pkgdir/usr/bin"
+    cat > "$pkgdir/usr/bin/rustup" <<'EOF'
+#!/bin/sh
+set -eu
+
+home="${HOME:?HOME must be set}"
+cargo_home="${CARGO_HOME:-$home/.cargo}"
+rustup_bin="$cargo_home/bin/rustup"
+if [ ! -x "$rustup_bin" ]; then
+    /usr/lib/rustup/rustup-init -y --no-modify-path \
+        --default-toolchain none --profile minimal
+fi
+exec "$rustup_bin" "$@"
+EOF
+    chmod 755 "$pkgdir/usr/bin/rustup"
+}

@@ -1,0 +1,4 @@
+auth      required    /usr/lib/pam_deny.so
+account   required    /usr/lib/pam_deny.so
+password  required    /usr/lib/pam_deny.so
+session   required    /usr/lib/pam_deny.so

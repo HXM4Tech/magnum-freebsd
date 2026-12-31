@@ -1,0 +1,4 @@
+auth      required    /usr/lib/pam_shadow.so nullok try_first_pass
+account   required    /usr/lib/pam_shadow.so
+password  required    /usr/lib/pam_shadow.so
+session   required    /usr/lib/pam_shadow.so

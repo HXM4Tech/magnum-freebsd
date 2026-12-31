@@ -1,0 +1,37 @@
+pkgname=pam
+pkgver=20250531
+pkgrel=1
+pkgdesc='OpenPAM framework and Magnum PAM policy modules'
+arch=('x86_64_freebsd')
+url='https://www.openpam.org/'
+license=('BSD-2-Clause')
+depends=('freebsd-libc')
+source=("https://www.openpam.org/downloads/openpam-${pkgver}.tar.gz")
+sha256sums=('SKIP')
+
+build() {
+    source "$startdir/../../_common/tools.sh"
+    cd "$srcdir/openpam-$pkgver"
+    configure_native --with-modules-dir=/usr/lib --disable-static
+    make
+}
+
+package() {
+    cd "$srcdir/openpam-$pkgver"
+    make DESTDIR="$pkgdir" install
+    rm -rf "$pkgdir/etc/pam.d"
+    install -d "$pkgdir/etc/pam.d" "$pkgdir/usr/lib"
+    install -m644 "$startdir"/etc-pam.d/* "$pkgdir/etc/pam.d/"
+
+    for module in pam_rootok pam_nologin pam_shadow; do
+        local source_path="$startdir/${module}.c"
+        [ "$module" = pam_shadow ] && source_path="$startdir/pam_shadow.c"
+        gcc -O2 -Wall -Wextra -fPIC -shared \
+            -I"$pkgdir/usr/include" -L"$pkgdir/usr/lib" \
+            -Wl,-rpath-link,"$pkgdir/usr/lib" \
+            -Wl,-soname,"${module}.so" \
+            -o "$pkgdir/usr/lib/${module}.so" "$source_path" \
+            -lpam -lcrypt
+        chmod 0644 "$pkgdir/usr/lib/${module}.so"
+    done
+}

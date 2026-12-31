@@ -1,0 +1,22 @@
+pkgname=isl
+pkgver=0.24
+pkgrel=1
+pkgdesc='Integer Set Library for GCC loop optimizations'
+arch=('x86_64_freebsd')
+url='https://libisl.sourceforge.io/'
+license=('MIT')
+depends=('freebsd-libc' 'gmp')
+source=("https://libisl.sourceforge.io/isl-${pkgver}.tar.xz")
+sha256sums=('SKIP')
+
+build() {
+    source "$startdir/../../_common/tools.sh"
+    cd "$srcdir/isl-$pkgver"
+    configure_native --with-gmp-prefix=/usr --disable-static
+    make
+}
+
+package() {
+    cd "$srcdir/isl-$pkgver"
+    make DESTDIR="$pkgdir" install
+}

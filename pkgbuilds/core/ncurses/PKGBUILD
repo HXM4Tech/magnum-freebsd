@@ -1,0 +1,29 @@
+pkgname=ncurses
+pkgver=6.6
+pkgrel=1
+pkgdesc='Terminal handling library with wide-character support'
+arch=('x86_64_freebsd')
+url='https://invisible-island.net/ncurses/'
+license=('MIT')
+depends=('freebsd-libc')
+source=("https://ftp.task.gda.pl/pub/gnu/ncurses/ncurses-${pkgver}.tar.gz")
+sha256sums=('SKIP')
+
+build() {
+    source "$startdir/../../_common/tools.sh"
+    cd "$srcdir/ncurses-$pkgver"
+    configure_native --with-shared --without-debug --without-ada \
+        --enable-widec --enable-overwrite --enable-pc-files --with-termlib \
+        --with-pkg-config-libdir=/usr/lib/pkgconfig
+    make
+}
+
+package() {
+    source "$startdir/../../_common/tools.sh"
+    cd "$srcdir/ncurses-$pkgver"
+    make DESTDIR="$pkgdir" TIC_PATH=tic install
+    ln -s libncursesw.so "$pkgdir/usr/lib/libncurses.so"
+    ln -s libtinfow.so "$pkgdir/usr/lib/libtinfo.so"
+    ln -s ncursesw.pc "$pkgdir/usr/lib/pkgconfig/ncurses.pc"
+    ln -s tinfow.pc "$pkgdir/usr/lib/pkgconfig/tinfo.pc"
+}
